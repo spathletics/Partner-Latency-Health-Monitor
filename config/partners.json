@@ -1,0 +1,46 @@
+{
+  "interval_seconds": 30,
+  "window_size": 20,
+  "reminder_every_cycles": 5,
+  "thresholds": {
+    "p95_warn_ms": 250,
+    "p95_critical_ms": 500,
+    "error_rate_warn": 0.10,
+    "error_rate_critical": 0.25,
+    "min_samples_for_error_rate": 5,
+    "min_samples_for_latency": 3,
+    "consecutive_failures_critical": 3
+  },
+  "partners": [
+    {
+      "id": "ssp-alpha-healthy",
+      "name": "Alpha SSP",
+      "url": "http://127.0.0.1:9100/healthy",
+      "timeout_ms": 2000
+    },
+    {
+      "id": "ssp-beta-slowish",
+      "name": "Beta SSP",
+      "url": "http://127.0.0.1:9100/slowish",
+      "timeout_ms": 2000
+    },
+    {
+      "id": "dsp-gamma-degraded",
+      "name": "Gamma DSP",
+      "url": "http://127.0.0.1:9100/degraded",
+      "timeout_ms": 2000
+    },
+    {
+      "id": "ssp-delta-flaky",
+      "name": "Delta SSP",
+      "url": "http://127.0.0.1:9100/flaky",
+      "timeout_ms": 2000
+    },
+    {
+      "id": "dsp-epsilon-down",
+      "name": "Epsilon DSP",
+      "url": "http://127.0.0.1:9199/bid",
+      "timeout_ms": 2000
+    }
+  ]
+}
