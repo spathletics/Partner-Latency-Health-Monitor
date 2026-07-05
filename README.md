@@ -24,7 +24,15 @@ Pure Python standard library. No dependencies to install.
   WARN/CRITICAL, one when it recovers, and a reminder every 5 cycles while
   it stays bad. Nothing in between.
 - **CLI** (`monitor/cli.py`) — `watch` mode for a continuous loop, `check`
-  mode for a single cycle (cron-friendly; exit code 0/1/2 for OK/WARN/CRITICAL).
+  mode for a single cycle (cron-friendly; exit code 0/1/2 for OK/WARN/CRITICAL),
+  and `serve` mode for the live web dashboard.
+- **Dashboard** (`monitor/web.py`) — `serve` mode runs the same monitoring
+  loop and hosts a self-refreshing status page on localhost: stat tiles,
+  per-partner latency sparklines with failed probes marked, current state
+  with reasons, and the alert history feed. Light and dark mode. JSON API
+  at `/api/status`. Pure standard library — no Flask needed.
+
+![Dashboard](docs/dashboard.png)
 
 ## Usage
 
@@ -37,6 +45,9 @@ python -m monitor watch --cycles 10 --interval 1
 
 # single cycle for cron; exit code reflects worst partner state
 python -m monitor check --quiet
+
+# live web dashboard at http://127.0.0.1:8000
+python -m monitor serve
 ```
 
 ## Trying it out with the mock partner server
@@ -48,8 +59,11 @@ behaviors so you can watch the alerting logic work end-to-end:
 # terminal 1
 python mock_partner_server.py --port 9100
 
-# terminal 2
+# terminal 2 — either the terminal view...
 python -m monitor watch --cycles 15 --interval 1
+
+# ...or the web dashboard (then open http://127.0.0.1:8000)
+python -m monitor serve --interval 1
 ```
 
 The bundled `config/partners.json` points five partners at it:
@@ -74,8 +88,6 @@ a minimal no-bid test payload) to monitor it for real.
 - **Persisted state for cron mode** — JSON-file persistence for the rolling
   window and alert state so `check` mode keeps history across separate cron
   invocations (today each invocation starts fresh).
-- **Web status page** — a small Flask endpoint serving the current status
-  table as a live-refreshing page.
 - **Alert sinks** — Slack webhook / email instead of stdout.
 - **Per-partner thresholds** — override the global thresholds for partners
   with different SLAs.

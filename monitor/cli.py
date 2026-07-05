@@ -51,11 +51,12 @@ def print_status(rows, cycle):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="monitor", description="Partner latency & health monitor")
-    parser.add_argument("mode", choices=["watch", "check"], help="watch: continuous loop; check: single cycle (cron mode)")
+    parser.add_argument("mode", choices=["watch", "check", "serve"], help="watch: continuous loop; check: single cycle (cron mode); serve: watch + live web dashboard")
     parser.add_argument("--config", default="config/partners.json")
     parser.add_argument("--cycles", type=int, default=0, help="watch mode: stop after N cycles (0 = run forever)")
     parser.add_argument("--interval", type=float, default=None, help="override interval_seconds from config")
     parser.add_argument("--quiet", action="store_true", help="suppress the per-cycle status table, print alerts only")
+    parser.add_argument("--port", type=int, default=8000, help="serve mode: dashboard port")
     args = parser.parse_args(argv)
 
     with open(args.config) as f:
@@ -65,6 +66,12 @@ def main(argv=None):
     interval = args.interval if args.interval is not None else config.get("interval_seconds", 30)
     partners = build_partners(config)
     alert_manager = AlertManager(reminder_every_cycles=config.get("reminder_every_cycles", 5))
+
+    if args.mode == "serve":
+        from .web import serve
+
+        serve(config, interval, args.port, log=_log)
+        return 0
 
     if args.mode == "check":
         # Single evaluation cycle for cron. Note: the rolling window and alert
